@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #3cb371, #2e8b57);
+        }
+        .login-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 300px;
+        }
+        h2 {
+            margin-bottom: 15px;
+            color: #2e8b57;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            text-align: left;
+            margin: 5px 0 2px 5px;
+            color: #333;
+        }
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 5px 0 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #32cd32;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease-in-out;
+        }
+        button:hover {
+            background-color: #2e8b57;
+        }
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+        .loading {
+            color: #2e8b57;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Login</h2>
+        <form id="login-form">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter your username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password" required>
+
+            <button type="submit">Login</button>
+        </form>
+        <p class="error" id="error-message"></p>
+        <p class="loading" id="loading-message">Logging in...</p>
+    </div>
+
+    <script>
+        document.getElementById("login-form").addEventListener("submit", function(event) {
+            event.preventDefault();
+            
+            let username = document.getElementById("username").value.trim();
+            let password = document.getElementById("password").value.trim();
+            let errorMessage = document.getElementById("error-message");
+            let loadingMessage = document.getElementById("loading-message");
+
+            errorMessage.style.display = "none";
+            loadingMessage.style.display = "block";
+
+            if (!username || !password) {
+                errorMessage.textContent = "Both fields are required!";
+                errorMessage.style.display = "block";
+                loadingMessage.style.display = "none";
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append("username", username);
+            formData.append("password", password);
+
+            fetch("/login", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loadingMessage.style.display = "none";
+                if (data.success) {
+                    window.location.href = "/chatbot";  // Redirect to chatbot page
+                } else {
+                    errorMessage.textContent = data.message;
+                    errorMessage.style.display = "block";
+                }
+            })
+            .catch(() => {
+                loadingMessage.style.display = "none";
+                errorMessage.textContent = "Server error! Try again later.";
+                errorMessage.style.display = "block";
+            });
+        });
+    </script>
+</body>
+</html>
